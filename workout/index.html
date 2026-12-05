@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>2027 Winger Speed & Knee Tracker</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-alt: #1b2640;
+      --border: #2a3958;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 84px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px 10px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .phase-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      white-space: nowrap;
+    }
+
+    .week-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .week-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .week-pill {
+      flex: 0 0 auto;
+      min-width: 48px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .week-pill.active {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .week-pill.has-progress {
+      border-color: var(--green);
+    }
+
+    main {
+      padding: 14px 14px 20px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .phase-card-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .phase-card-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .progress-bar-wrap {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 7px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .progress-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      min-width: 44px;
+      text-align: right;
+    }
+
+    .day-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .day-header {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text);
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .day-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .day-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .day-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .day-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .day-count {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+
+    .day-count.complete {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .chevron {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+
+    .day-card.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .day-body {
+      display: none;
+      padding: 0 12px 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .day-card.open .day-body {
+      display: block;
+    }
+
+    .day-note {
+      font-size: 0.78rem;
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin: 12px 0;
+    }
+
+    .exercise-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .exercise-card.done {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.08), var(--surface-alt));
+    }
+
+    .ex-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .ex-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .ex-prescription {
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    .ex-cue {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .check-btn {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: transparent;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .exercise-card.done .check-btn {
+      background: var(--green);
+      border-color: var(--green);
+      color: #0b1120;
+    }
+
+    .sets-container {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .set-row {
+      display: grid;
+      grid-template-columns: 52px 1fr 1fr 34px;
+      gap: 6px;
+      align-items: center;
+      background: rgba(11, 17, 32, 0.55);
+      padding: 6px 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(42, 57, 88, 0.7);
+    }
+
+    .set-row.set-done {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .set-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .set-input {
+      width: 100%;
+      height: 38px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 0 8px;
+      font-size: 16px; /* Prevents iOS Safari auto-zoom */
+      text-align: center;
+    }
+
+    .set-input::placeholder {
+      color: #64748b;
+      font-size: 0.8rem;
+    }
+
+    .set-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .set-check {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: transparent;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .set-row.set-done .set-check {
+      background: var(--green);
+      border-color: var(--green);
+      color: #0b1120;
+    }
+
+    .ex-footer {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .add-set-btn {
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .knee-select {
+      height: 34px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 0 8px;
+      font-size: 0.78rem;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      flex: 1;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .export-btn {
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <h1>2027 Winger Speed &amp; Knee Plan</h1>
+      <span class="phase-badge" id="phaseBadge">Phase 1 · Jan</span>
+    </div>
+    <div class="week-strip" id="weekStrip"></div>
+  </header>
+
+  <main>
+    <div class="phase-card">
+      <div class="phase-card-title" id="phaseTitle">Phase 1: Foundation &amp; Tendon Tolerance</div>
+      <p class="phase-card-desc" id="phaseDesc">3-sec lowering eccentrics on strength lifts; cap track sprints at 90% effort.</p>
+      <div class="progress-bar-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="weekProgressFill"></div>
+        </div>
+        <div class="progress-label" id="weekProgressLabel">0%</div>
+      </div>
+    </div>
+
+    <div id="workoutContainer"></div>
+  </main>
+
+  <div class="bottom-bar">
+    <button class="nav-btn" id="prevWeekBtn" onclick="changeWeek(-1)">&larr; Prev</button>
+    <button class="export-btn" onclick="exportBackup()">Backup</button>
+    <button class="nav-btn" id="nextWeekBtn" onclick="changeWeek(1)">Next &rarr;</button>
+  </div>
+
+  <script>
+    const PHASES = [
+      {
+        weeks: [1, 2, 3, 4],
+        badge: "Phase 1 · Jan",
+        title: "Phase 1: Foundation & Tendon Tolerance (Weeks 1–4)",
+        desc: "Focus on 3-second lowering eccentrics on strength lifts. Cap indoor track sprints at 90% effort while tendons adapt.",
+        setsMult: 1,
+        sprintIntensity: "90% Effort",
+        condVolume: "2 blocks × 6 reps (Track 30/30) OR 10 rounds (Treadmill)"
+      },
+      {
+        weeks: [5, 6, 7, 8],
+        badge: "Phase 2 · Feb",
+        title: "Phase 2: Max Strength & Acceleration (Weeks 5–8)",
+        desc: "Increase weight once you hit top rep range. Push Tuesday track accelerations to 100% effort with full rest.",
+        setsMult: 1,
+        sprintIntensity: "95–100% Effort",
+        condVolume: "2 blocks × 7–8 reps (Track 30/30) OR 12 rounds (Treadmill)"
+      },
+      {
+        weeks: [9, 10, 11, 12],
+        badge: "Phase 3 · Mar",
+        title: "Phase 3: Power & Repeat-Sprint Conditioning (Weeks 9–12)",
+        desc: "Explosive concentric lifts and peak Saturday conditioning. Transition to outdoor turf/grass as fields dry out.",
+        setsMult: 1,
+        sprintIntensity: "100% Effort",
+        condVolume: "2 blocks × 9 reps (Track 30/30) OR 14 rounds (Treadmill)"
+      },
+      {
+        weeks: [13, 14, 15],
+        badge: "Phase 4 · Early Apr",
+        title: "Phase 4: Match Peak (Weeks 13–15)",
+        desc: "Maintain top-end sprint speed and sharpness while trimming lifting volume to 2 sets per exercise.",
+        setsMult: 0.67,
+        sprintIntensity: "100% Sharpness",
+        condVolume: "2 blocks × 7 reps (Track 30/30) OR 10 rounds (Treadmill)"
+      },
+      {
+        weeks: [16],
+        badge: "Taper · Late Apr",
+        title: "Week 16: Season Opener Taper",
+        desc: "Cut total volume in half. Keep movements crisp and explosive early in the week; prioritize full recovery before kick-off.",
+        setsMult: 0.5,
+        sprintIntensity: "95% Crisp / Low Vol",
+        condVolume: "1 block × 5 reps (Light Shakeout) OR Rest"
+      }
+    ];
+
+    function getPhase(week) {
+      return PHASES.find(p => p.weeks.includes(week)) || PHASES[0];
+    }
+
+    function getWorkoutsForWeek(week) {
+      const phase = getPhase(week);
+      const isTaper = week === 16;
+      const isPeak = week >= 13 && week <= 15;
+      const liftSets = isTaper ? 2 : (isPeak ? 2 : 3);
+      const sprintSets = isTaper ? 2 : (isPeak ? 3 : 4);
+
+      return [
+        {
+          id: "mon",
+          day: "Monday",
+          focus: "Lower Body Strength & Knee Resilience",
+          location: "Home Gym",
+          note: week <= 4
+            ? "Phase 1 Rule: Use a 3-second controlled lowering phase on every rep to build quad and hamstring tendon resilience."
+            : "Keep front knee tracking directly over your 2nd and 3rd toes on all single-leg movements.",
+          exercises: [
+            {
+              id: "mon_1",
+              name: "Banded Spanish Squats",
+              defaultSets: liftSets,
+              targetReps: "10–12 reps",
+              rest: "90s rest",
+              cue: "Anchor heavy band behind knees; sit back upright.",
+              col1Label: "Band / Wt",
+              col2Label: "Reps"
+            },
+            {
+              id: "mon_2",
+              name: "Barbell Romanian Deadlifts (RDLs)",
+              defaultSets: liftSets,
+              targetReps: "8–10 reps",
+              rest: "90s rest",
+              cue: "Soft knee bend, hinge hips back until deep hamstring stretch.",
+              col1Label: "Weight (lbs)",
+              col2Label: "Reps"
+            },
+            {
+              id: "mon_3",
+              name: "Dumbbell Bulgarian Split Squats",
+              defaultSets: liftSets,
+              targetReps: "6–8 / leg",
+              rest: "90s rest",
+              cue: "Rear foot on chair/bench; control descent without knee cave.",
+              col1Label: "DB Wt (lbs)",
+              col2Label: "Reps / Leg"
+            },
+            {
+              id: "mon_4",
+              name: "Banded / Slider Hamstring Curls",
+              defaultSets: liftSets,
+              targetReps: "10–12 reps",
+              rest: "60s rest",
+              cue: "Keep hips bridged slightly; control return phase.",
+              col1Label: "Band / Load",
+              col2Label: "Reps"
+            },
+            {
+              id: "mon_5",
+              name: "Side Plank w/ Top-Leg Raise",
+              defaultSets: liftSets,
+              targetReps: "20–30s / side",
+              rest: "60s rest",
+              cue: "Targets glute medius and hip stability for sharp cuts.",
+              col1Label: "Load / Note",
+              col2Label: "Sec / Side"
+            }
+          ]
+        },
+        {
+          id: "tue",
+          day: "Tuesday",
+          focus: "Winger Acceleration & Top-End Speed",
+          location: "Rec Center Track",
+          note: "Sprint ONLY on the indoor track straightaways. Walk the curves slowly for full nervous-system recovery.",
+          exercises: [
+            {
+              id: "tue_1",
+              name: "Dynamic Warm-Up & Build-Ups",
+              defaultSets: 1,
+              targetReps: "10 mins",
+              rest: "Continuous",
+              cue: "2 laps jog, leg swings, walking lunges, A-skips, 2×40yd strides at 75%.",
+              col1Label: "Felt (1-10)",
+              col2Label: "Done (Y/N)"
+            },
+            {
+              id: "tue_2",
+              name: "Split-Stance Acceleration Starts (20 yd)",
+              defaultSets: sprintSets,
+              targetReps: "20 yards",
+              rest: "90s rest",
+              cue: `${phase.sprintIntensity}. Alternate lead leg each set; stay low first 10 yds.`,
+              col1Label: "Time / Effort",
+              col2Label: "Lead Leg"
+            },
+            {
+              id: "tue_3",
+              name: "Flying 20s (20yd build + 20yd max)",
+              defaultSets: sprintSets,
+              targetReps: "40 yds total",
+              rest: "2.5 min rest",
+              cue: `${phase.sprintIntensity}. Smooth build-up, hit peak winger sprint speed for middle 20 yds.`,
+              col1Label: "Time / Effort",
+              col2Label: "Sharpness"
+            },
+            {
+              id: "tue_4",
+              name: "Deceleration & Re-Acceleration (25 yd)",
+              defaultSets: sprintSets,
+              targetReps: "15yd + 10yd",
+              rest: "2 min rest",
+              cue: "Sprint 15 yds, drop hips to brake in 3 steps, burst 10 yds forward.",
+              col1Label: "Brake Control",
+              col2Label: "Burst Effort"
+            }
+          ]
+        },
+        {
+          id: "wed",
+          day: "Wednesday",
+          focus: "Active Recovery & Mobility",
+          location: "Home / Treadmill",
+          note: "Keep heart rate easy (Zone 2). Today is strictly about blood flow and tissue recovery.",
+          exercises: [
+            {
+              id: "wed_1",
+              name: "Easy Zone 2 Walk / Spin + Mobility",
+              defaultSets: 1,
+              targetReps: "20–30 mins",
+              rest: "None",
+              cue: "Light incline walk or spin + 10 mins hip flexor, quad, calf, and hamstring mobility.",
+              col1Label: "Duration",
+              col2Label: "Avg HR / RPE"
+            }
+          ]
+        },
+        {
+          id: "thu",
+          day: "Thursday",
+          focus: "Upper Body, Core & Lateral Stability",
+          location: "Home Gym",
+          note: "Focus on sticking every lateral landing cleanly for 2 full seconds without knee wobble.",
+          exercises: [
+            {
+              id: "thu_1",
+              name: "Lateral Bounds (Skater Jumps) w/ Stick",
+              defaultSets: liftSets,
+              targetReps: "5 / side",
+              rest: "90s rest",
+              cue: "Explode sideways, land softly on bent knee, freeze 2 seconds.",
+              col1Label: "Distance",
+              col2Label: "Reps / Side"
+            },
+            {
+              id: "thu_2",
+              name: "Dumbbell Floor Press",
+              defaultSets: liftSets,
+              targetReps: "8–12 reps",
+              rest: "90s rest",
+              cue: "Pause 1 sec when triceps touch floor; press explosively.",
+              col1Label: "DB Wt (lbs)",
+              col2Label: "Reps"
+            },
+            {
+              id: "thu_3",
+              name: "Barbell Bent-Over Rows",
+              defaultSets: liftSets,
+              targetReps: "8–10 reps",
+              rest: "90s rest",
+              cue: "Flat back, pull bar toward lower ribs, control descent.",
+              col1Label: "Weight (lbs)",
+              col2Label: "Reps"
+            },
+            {
+              id: "thu_4",
+              name: "Standing Single-Arm DB Overhead Press",
+              defaultSets: liftSets,
+              targetReps: "8–10 / arm",
+              rest: "60s rest",
+              cue: "Brace glutes and abs; avoid leaning back.",
+              col1Label: "DB Wt (lbs)",
+              col2Label: "Reps / Arm"
+            },
+            {
+              id: "thu_5",
+              name: "Banded Pallof Press",
+              defaultSets: liftSets,
+              targetReps: "12 / side",
+              rest: "60s rest",
+              cue: "Resist rotation when shielding defenders.",
+              col1Label: "Band Level",
+              col2Label: "Reps / Side"
+            }
+          ]
+        },
+        {
+          id: "sat",
+          day: "Saturday",
+          focus: "Winger Repeat-Sprint Conditioning",
+          location: "Rec Track OR Treadmill",
+          note: `Target Volume: ${phase.condVolume}. Log each block or round group below.`,
+          exercises: [
+            {
+              id: "sat_1",
+              name: "Option A: Track 30/30 Intervals (85–90% Sprint)",
+              defaultSets: isTaper ? 1 : 2,
+              targetReps: week <= 4 ? "6 reps/block" : (week <= 8 ? "7–8 reps/block" : (week <= 12 ? "9 reps/block" : "7 reps/block")),
+              rest: "3 min btw blocks",
+              cue: "30s fast winger run (120–150 yds) + 30s brisk walk. Skip if doing Option B.",
+              col1Label: "Reps Done",
+              col2Label: "Avg Pace/Dist"
+            },
+            {
+              id: "sat_2",
+              name: "Option B: Treadmill Incline Repeats (6–8% Grade)",
+              defaultSets: isTaper ? 2 : 3,
+              targetReps: "4–5 rounds/set",
+              rest: "15s on / 45s off",
+              cue: "6–8% incline protects knees from overstriding. Straddle rails during 45s rest.",
+              col1Label: "Speed / Inc%",
+              col2Label: "Rounds"
+            }
+          ]
+        }
+      ];
+    }
+
+    let currentWeek = 1;
+    const STORAGE_KEY = "winger_2027_tracker_v2_sets";
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { currentWeek: 1, openDays: { mon: true }, data: {} };
+    }
+
+    function saveState() {
+      appState.currentWeek = currentWeek;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    function getExData(week, exId, defaultSets) {
+      if (!appState.data[week]) appState.data[week] = {};
+      if (!appState.data[week][exId]) {
+        const sets = [];
+        for (let i = 0; i < defaultSets; i++) {
+          sets.push({ c1: "", c2: "", done: false });
+        }
+        appState.data[week][exId] = {
+          done: false,
+          knee: "Good",
+          sets: sets
+        };
+      }
+      return appState.data[week][exId];
+    }
+
+    function renderWeekStrip() {
+      const strip = document.getElementById("weekStrip");
+      strip.innerHTML = "";
+      for (let w = 1; w <= 16; w++) {
+        const btn = document.createElement("button");
+        btn.className = "week-pill" + (w === currentWeek ? " active" : "");
+        if (hasWeekProgress(w)) btn.classList.add("has-progress");
+        btn.textContent = "W" + w;
+        btn.onclick = () => {
+          currentWeek = w;
+          saveState();
+          renderAll();
+          btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        };
+        strip.appendChild(btn);
+      }
+    }
+
+    function hasWeekProgress(week) {
+      const wData = appState.data[week];
+      if (!wData) return false;
+      return Object.values(wData).some(ex => ex.done || (ex.sets && ex.sets.some(s => s.done || s.c1 || s.c2)));
+    }
+
+    function updateHeaderAndProgress() {
+      const phase = getPhase(currentWeek);
+      document.getElementById("phaseBadge").textContent = `W${currentWeek} · ${phase.badge}`;
+      document.getElementById("phaseTitle").textContent = phase.title;
+      document.getElementById("phaseDesc").textContent = phase.desc;
+
+      const workouts = getWorkoutsForWeek(currentWeek);
+      let totalEx = 0;
+      let doneEx = 0;
+      workouts.forEach(day => {
+        day.exercises.forEach(ex => {
+          totalEx++;
+          const st = getExData(currentWeek, ex.id, ex.defaultSets);
+          if (st.done) doneEx++;
+        });
+      });
+
+      const pct = totalEx ? Math.round((doneEx / totalEx) * 100) : 0;
+      document.getElementById("weekProgressFill").style.width = pct + "%";
+      document.getElementById("weekProgressLabel").textContent = `${doneEx}/${totalEx} (${pct}%)`;
+
+      document.getElementById("prevWeekBtn").disabled = currentWeek === 1;
+      document.getElementById("nextWeekBtn").disabled = currentWeek === 16;
+    }
+
+    function renderWorkouts() {
+      const container = document.getElementById("workoutContainer");
+      container.innerHTML = "";
+      const workouts = getWorkoutsForWeek(currentWeek);
+
+      workouts.forEach(day => {
+        const isOpen = !!appState.openDays[day.id];
+        let dayDone = 0;
+        day.exercises.forEach(ex => {
+          if (getExData(currentWeek, ex.id, ex.defaultSets).done) dayDone++;
+        });
+
+        const dayCard = document.createElement("div");
+        dayCard.className = "day-card" + (isOpen ? " open" : "");
+
+        const headerBtn = document.createElement("button");
+        headerBtn.className = "day-header";
+        headerBtn.innerHTML = `
+          <div class="day-title-group">
+            <span class="day-name">${day.day}: ${day.focus}</span>
+            <span class="day-sub">${day.location}</span>
+          </div>
+          <div class="day-meta">
+            <span class="day-count ${dayDone === day.exercises.length ? "complete" : ""}">${dayDone}/${day.exercises.length}</span>
+            <span class="chevron">&#9662;</span>
+          </div>
+        `;
+        headerBtn.onclick = () => {
+          appState.openDays[day.id] = !appState.openDays[day.id];
+          saveState();
+          dayCard.classList.toggle("open");
+        };
+
+        const body = document.createElement("div");
+        body.className = "day-body";
+
+        if (day.note) {
+          const noteEl = document.createElement("div");
+          noteEl.className = "day-note";
+          noteEl.textContent = day.note;
+          body.appendChild(noteEl);
+        }
+
+        day.exercises.forEach(ex => {
+          const st = getExData(currentWeek, ex.id, ex.defaultSets);
+          const exCard = document.createElement("div");
+          exCard.className = "exercise-card" + (st.done ? " done" : "");
+
+          const top = document.createElement("div");
+          top.className = "ex-top";
+          top.innerHTML = `
+            <div>
+              <div class="ex-name">${ex.name}</div>
+              <div class="ex-prescription">${ex.defaultSets} sets &times; ${ex.targetReps} &bull; ${ex.rest}</div>
+              <div class="ex-cue">${ex.cue}</div>
+            </div>
+          `;
+
+          const checkBtn = document.createElement("button");
+          checkBtn.className = "check-btn";
+          checkBtn.title = "Mark exercise complete";
+          checkBtn.innerHTML = "&#10003;";
+          checkBtn.onclick = () => {
+            st.done = !st.done;
+            st.sets.forEach(s => { s.done = st.done; });
+            saveState();
+            renderAll();
+          };
+          top.appendChild(checkBtn);
+          exCard.appendChild(top);
+
+          const setsWrap = document.createElement("div");
+          setsWrap.className = "sets-container";
+
+          st.sets.forEach((setObj, idx) => {
+            const row = document.createElement("div");
+            row.className = "set-row" + (setObj.done ? " set-done" : "");
+
+            const lbl = document.createElement("span");
+            lbl.className = "set-label";
+            lbl.textContent = `Set ${idx + 1}`;
+
+            const inp1 = document.createElement("input");
+            inp1.type = "text";
+            inp1.className = "set-input";
+            inp1.placeholder = ex.col1Label;
+            inp1.value = setObj.c1 || "";
+            inp1.oninput = (e) => {
+              setObj.c1 = e.target.value;
+              saveState();
+            };
+
+            const inp2 = document.createElement("input");
+            inp2.type = "text";
+            inp2.className = "set-input";
+            inp2.placeholder = ex.col2Label;
+            inp2.value = setObj.c2 || "";
+            inp2.oninput = (e) => {
+              setObj.c2 = e.target.value;
+              saveState();
+            };
+
+            const sCheck = document.createElement("button");
+            sCheck.className = "set-check";
+            sCheck.innerHTML = "&#10003;";
+            sCheck.title = `Complete Set ${idx + 1}`;
+            sCheck.onclick = () => {
+              setObj.done = !setObj.done;
+              st.done = st.sets.every(s => s.done);
+              saveState();
+              renderAll();
+            };
+
+            row.appendChild(lbl);
+            row.appendChild(inp1);
+            row.appendChild(inp2);
+            row.appendChild(sCheck);
+            setsWrap.appendChild(row);
+          });
+
+          exCard.appendChild(setsWrap);
+
+          const footer = document.createElement("div");
+          footer.className = "ex-footer";
+
+          const addSetBtn = document.createElement("button");
+          addSetBtn.className = "add-set-btn";
+          addSetBtn.textContent = "+ Add Set";
+          addSetBtn.onclick = () => {
+            const prev = st.sets[st.sets.length - 1] || { c1: "", c2: "" };
+            st.sets.push({ c1: prev.c1, c2: "", done: false });
+            st.done = false;
+            saveState();
+            renderAll();
+          };
+
+          const kneeSel = document.createElement("select");
+          kneeSel.className = "knee-select";
+          ["Knee: Good", "Knee: Tight", "Knee: Sore"].forEach(optText => {
+            const opt = document.createElement("option");
+            opt.value = optText.replace("Knee: ", "");
+            opt.textContent = optText;
+            if (st.knee === opt.value) opt.selected = true;
+            kneeSel.appendChild(opt);
+          });
+          kneeSel.onchange = (e) => {
+            st.knee = e.target.value;
+            saveState();
+          };
+
+          footer.appendChild(addSetBtn);
+          footer.appendChild(kneeSel);
+          exCard.appendChild(footer);
+
+          body.appendChild(exCard);
+        });
+
+        dayCard.appendChild(headerBtn);
+        dayCard.appendChild(body);
+        container.appendChild(dayCard);
+      });
+    }
+
+    function changeWeek(delta) {
+      const next = currentWeek + delta;
+      if (next >= 1 && next <= 16) {
+        currentWeek = next;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `winger-2027-backup-week-${currentWeek}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAll() {
+      renderWeekStrip();
+      updateHeaderAndProgress();
+      renderWorkouts();
+    }
+
+    currentWeek = appState.currentWeek || 1;
+    renderAll();
+  </script>
+</body>
+</html>
